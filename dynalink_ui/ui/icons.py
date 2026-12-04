@@ -32,6 +32,7 @@ _ICONS: Dict[str, str] = {
     "layout": '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/>'
               '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "merge": '<path d="M4 5h3l5 7h8M4 19h3l5-7m3-4 5 4-5 4"/>',
     "database": '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6a8 3 0 0 0 16 0V6"/>'
                 '<path d="M4 12v6a8 3 0 0 0 16 0v-6"/>',
     "fish": '<path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="0.6" fill="{c}"/>',

@@ -5,3 +5,7 @@ __pycache__/
 build/
 dist/
 .venv/
+# Native viewport build output
+cpp/build/
+dynalink_ui/_native/*
+!dynalink_ui/_native/__init__.py

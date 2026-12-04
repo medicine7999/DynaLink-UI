@@ -8,6 +8,28 @@ CUDA, CPU, ...) by implementing that interface.
 
 ## Update log
 
+### 2026-12-04: D3D12 viewport and editor updates
+
+- **D3D12 viewport** (`cpp/viewport/`, `dynalink_ui/viewport.py`): LuisaCompute renders
+  into an image and Qt RHI presents it on the same D3D12 device and command queue, so
+  nothing is copied or read back to the CPU for display. Left drag orbits, middle drag
+  pans, the wheel zooms, right drag + WASD / QE flies (Shift faster, Space slower), F
+  frames the scene. A demo renderer (a sphere above a ground grid) shows how an engine
+  plugs in through `IRenderer`. Build it with `build_viewport.cmd`.
+- **`native_view` hook** on `BackendBridge`: an engine can show its own viewport
+  widget in place of the painted image. Such frames are not cached by TimeInc, because
+  there is no CPU image to keep.
+- **Node editor**: a schema node can set `"zone"` to sit on another category's backdrop
+  (or `""` for none). An output that shares its name with a single-slot input leaves the
+  node right below that input, so a stream that passes through a node stays in one column.
+  New `merge` icon.
+- **Taken from [RoboCute](https://github.com/RoboCute/RoboCute)** (`dev`, commit `61047fb`,
+  Apache-2.0; read only, never built or run): creating `QRhi` on an existing D3D12 device,
+  queue and adapter LUID; wrapping the LuisaCompute image with `QRhiTexture::createFrom`
+  and drawing it with a fullscreen triangle; keeping the image in `RasterRead` across
+  command lists; the RHI window lifecycle; the `IRenderer` boundary; the fly camera's
+  controls. Details per file in `NOTICE`.
+
 ### 2026-12-04: Node graph design
 
 - Added [`design/`](design/README.md): the planned geometry / dynamics layout. Each
@@ -64,7 +86,28 @@ Geometry is fetched after evaluation with `get_preview_mesh(node_id)`
 `get_school_attributes(node_id)`.
 
 Optional hooks: `output_kind(node_type)` returns `"image"` or `"geometry"`;
-`can_write(node_type)` and `write_image(...)` render to disk; `clear()` resets.
+`can_write(node_type)` and `write_image(...)` render to disk; `clear()` resets;
+`native_view(node_type, parent)` returns a widget the engine draws into itself (results
+then carry `native_view: True` instead of `image`), and `release_native_view()` destroys it.
+
+## D3D12 viewport (optional, Windows)
+
+```powershell
+.\build_viewport.cmd                       # builds dynalink_ui\_native\dynalink_viewport.pyd
+.venv\Scripts\python -m dynalink_ui.viewport   # opens the demo
+```
+
+Needs Visual Studio Build Tools with clang-cl, CMake, Ninja, a
+[LuisaCompute](https://github.com/LuisaGroup/LuisaCompute) `next` build with the DirectX
+backend (`LUISA_COMPUTE_ROOT`, `LUISA_COMPUTE_BUILD_DIR`), and the Qt C++ SDK of the same
+version as PySide6 (`DYNALINK_QT_DIR`, default `D:\Qt\6.12.1\msvc2022_64`): `QRhi` is only
+partly compatible between Qt minor versions. At run time the module uses PySide6's Qt DLLs.
+
+To draw an engine's own data, implement `IRenderer` (`cpp/viewport/renderer.h`, see
+`demo_renderer.cpp`) on a LuisaCompute dx device created with `make_dx_device_ext()`, wrap
+it in `RhiWindow`, and return `NativeViewportHost(viewport).container` from the backend's
+`native_view`. Nothing can be painted over the window container, so draw overlays in the
+renderer. Only `dx_interop.cpp` and `rhi_window.cpp` see D3D12 types.
 
 ## Plug in an engine
 
@@ -89,6 +132,8 @@ result, so a host application can add its own viewports.
 | `dynalink_ui/schema/` | schema loader |
 | `dynalink_ui/serialization/` | project JSON load / save |
 | `schemas/nodes_schema.json` | example schema |
+| `dynalink_ui/viewport.py` | loads the D3D12 viewport module and embeds its window |
+| `cpp/viewport/` | D3D12 viewport: RHI window, LuisaCompute interop, camera, `IRenderer`, demo renderer |
 | `design/` | node graph design figure and its generator |
 
 ## License

@@ -151,6 +151,20 @@ class BackendBridge(ABC):
     def write_image(self, target_node_id: str, frame: int = 0) -> Dict[str, Any]:
         raise RuntimeError(f"{self.backend_label} cannot write images")
 
+    def native_view(self, node_type: str, parent: Any = None) -> Any:
+        """Optional widget the engine draws this image node into itself, such as a GPU viewport.
+
+        Return a ``QWidget`` (for example a ``createWindowContainer`` around the
+        ``dynalink_ui.viewport`` window) to show instead of the painted image, or
+        ``None``. While it is shown, ``evaluate`` may return ``native_view: True``
+        and no ``image``; such frames are not cached by TimeInc.
+        """
+        return None
+
+    def release_native_view(self) -> None:
+        """Destroy the widget from ``native_view`` before the engine goes away."""
+        return None
+
     # Optional non-abstract helpers supported by concrete backends
     def get_preview_mesh(self, node_id: str = "") -> Optional[Dict[str, Any]]:
         """Optional hook returning {'positions', 'normals', 'indices', ...} numpy arrays for viewport preview."""

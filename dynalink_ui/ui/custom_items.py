@@ -1,4 +1,4 @@
-"""Custom NodeGraphQt QGraphicsItems for the DynaLink node graph (dark theme).
+"""Custom NodeGraphQt QGraphicsItems for the DynaLink node graph (design/node_graph.png, dark theme).
 
 Visual language (see design/README.md):
 - Circle nodes with a stroke icon; name and note are drawn to the right of the circle.
@@ -61,6 +61,7 @@ class LuisaPortItem(PortItem):
         self._fill_hex = fill_hex
         self._wire_hex = wire_hex
         self._is_drop_target = False
+        self.paired_exit = False
         self._slot_count = 1
         self._width = 12.0
         self._height = 12.0
@@ -125,7 +126,7 @@ class LuisaPortItem(PortItem):
             if pipe is not None and pipe in self.connected_pipes:
                 idx = self.connected_pipes.index(pipe)
             return self.mapToScene(self._slot_local(min(idx, self._slot_count - 1)))
-        if self._port_shape == "band":
+        if self._port_shape == "band" or self.paired_exit:
             return self.mapToScene(QtCore.QPointF(self._width / 2.0, 0.0))
         return self.mapToScene(self.boundingRect().center())
 
@@ -150,6 +151,8 @@ class LuisaPortItem(PortItem):
     # --- painting ---
 
     def paint(self, painter: QtGui.QPainter, option, widget) -> None:
+        if self.paired_exit and not (self._hovered or self._is_drop_target):
+            return
         painter.save()
         painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
         fill = _qcolor(self._wire_hex)
@@ -425,6 +428,12 @@ class LuisaNodeItem(NodeItem):
         return self._node_spec.category if self._node_spec else ""
 
     @property
+    def zone(self) -> str:
+        if self._node_spec and self._node_spec.zone is not None:
+            return self._node_spec.zone
+        return self.category
+
+    @property
     def is_capsule(self) -> bool:
         return self._shape == "capsule"
 
@@ -564,10 +573,17 @@ class LuisaNodeItem(NodeItem):
                 p.setPos(x, -self._height / 2.0 if side_layout else 0.0)
             x += SLOT_PITCH * k
         outs = all_outs if side_layout else [port for port in all_outs if port.port_shape != "side"]
+        paired = {port.name: port for port in ins if port.slot_count == 1}
         for idx, p in enumerate(outs):
             p.set_geometry(12.0, 12.0)
-            cx = self._width * (idx + 1) / (len(outs) + 1)
-            p.setPos(cx - 6.0, self._height - 6.0 if side_layout else self._height + PORT_R - 5.0)
+            mate = paired.get(p.name)
+            cx = (mate.x() + mate.boundingRect().center().x() if mate else
+                  self._width * (idx + 1) / (len(outs) + 1))
+            p.paired_exit = mate is not None
+            if p.paired_exit:
+                p.setPos(cx - 6.0, self._height)
+            else:
+                p.setPos(cx - 6.0, self._height - 6.0 if side_layout else self._height + PORT_R - 5.0)
         if not side_layout:
             for ports, y in ((all_ins, -6.0), (all_outs, self._height - 6.0)):
                 for port in (p for p in ports if p.port_shape == "side"):
@@ -623,8 +639,8 @@ class LuisaNodeItem(NodeItem):
     def _notify_zone(self) -> None:
         scene = self.scene()
         zones = getattr(scene, "category_zones", None) if scene is not None else None
-        if zones and self.category in zones:
-            zones[self.category].recompute()
+        if zones and self.zone in zones:
+            zones[self.zone].recompute()
 
     # --- painting ---
 
@@ -757,7 +773,7 @@ class CategoryZoneItem(QtWidgets.QGraphicsPathItem):
             return
         rect = QtCore.QRectF()
         for item in scene.items():
-            if isinstance(item, LuisaNodeItem) and item.category == self._category and item.isVisible():
+            if isinstance(item, LuisaNodeItem) and item.zone == self._category and item.isVisible():
                 r = item.sceneBoundingRect()
                 # include the external label so text never sticks out of the zone
                 r = r.united(item.mapRectToScene(item.childrenBoundingRect()))

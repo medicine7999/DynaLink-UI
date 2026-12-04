@@ -94,6 +94,7 @@ class NodeSpec:
     params: Tuple[ParamSpec, ...] = ()
     shape: str = "circle"  # "circle" | "capsule"
     icon: str = ""         # icon name from ui.icons (empty = category default)
+    zone: Optional[str] = None  # inherit the category when unset; empty means outside
 
     def get_param(self, name: str) -> Optional[ParamSpec]:
         for p in self.params:
@@ -264,6 +265,7 @@ def load_schema(path: str | Path) -> NodeSchemaRegistry:
             params=params,
             shape=shape,
             icon=n_raw.get("icon", ""),
+            zone=n_raw.get("zone"),
         )
         nodes[spec.type] = spec
         node_order.append(spec.type)

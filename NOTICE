@@ -2,3 +2,47 @@ Copyright 2026 medicine7999
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 Includes customizations built on NodeGraphQt (MIT) and PySide6 (LGPLv3).
+
+Third-party work adapted in this repository
+===========================================
+
+RoboCute
+--------
+Source:   https://github.com/RoboCute/RoboCute, branch dev, commit 61047fb
+License:  Apache License 2.0 (Licenses/Apache-2.0.txt in that repository)
+Copyright RoboCute contributors. The upstream files carry no per-file
+copyright header; the adapted files below name their origin in a header comment.
+The RoboCute source was read only; it was not built or run here.
+
+Adapted into cpp/viewport/ (D3D12 viewport), with changes:
+
+- rhi_window.cpp / rhi_window.h
+    from rbc/editor/runtime/src/ui/RHIWindow.cpp and RHIWindow.h:
+    window lifecycle (initialize on first expose, resize, release before the
+    surface is destroyed, retry an out-of-date frame, requestUpdate loop),
+    fullscreen-triangle draw and QRhiTexture::createFrom on the LC image;
+    from rbc/editor/runtime/src/infra/render/app_base.cpp (process_qt_handle):
+    creating the D3D12 QRhi from the LC device, command queue and adapter LUID.
+    Changed: QRhi is created from our own DX handles, the texture is rebuilt
+    only on resize after the queue drains, input goes to an orbit/fly camera,
+    the Vulkan path and debug signals are removed.
+- dx_interop.cpp
+    from rbc/runtime/src/graphics/dx_device_info.cpp (DXDeviceInfo,
+    add_dx_before_state): keeping the presented image in the RasterRead state
+    across command lists. Ported onto luisa/backends/ext/dx_config_ext.h
+    (before_states / after_states per stream); the first command list on a
+    new image starts from COMMON.
+- renderer.h
+    from rbc/editor/runtime/include/RBCEditorRuntime/infra/render/app_base.h
+    (IRenderer): the init/update/present-texture/input boundary between the
+    window and the renderer.
+- camera_controller.cpp / camera_controller.h
+    from rbc/runtime/src/app/camera_controller.cpp: fly mode (right mouse +
+    WASD, Shift fast, Space slow), rotation speed and pitch limit. Orbit about
+    a target, cursor-following pan and multiplicative zoom are new.
+- shaders/quad.vert, shaders/quad.frag
+    follow rbc/editor/runtime/shaders/quad.vert and quad.frag (fullscreen
+    triangle from gl_VertexIndex); rewritten for top-left texture origin.
+
+Not adopted: RoboCute's PySide embedding sample, its Vulkan path, render
+pipeline, node graph and plugin system.

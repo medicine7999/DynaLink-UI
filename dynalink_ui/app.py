@@ -387,6 +387,8 @@ class MainWindow(QtWidgets.QMainWindow):
     def switch_backend(self, mode: str) -> BackendBridge:
         """Hot-swap the compute engine; the editor itself does not change."""
         new_backend = create_backend(mode, self._schema, **self._backend_options)
+        # A native viewport belongs to the old engine's device; drop it first.
+        self.release_native_view()
         self._invalidate_frame_cache()
         self._backend_mode = mode
         self._backend = new_backend
@@ -661,6 +663,14 @@ class MainWindow(QtWidgets.QMainWindow):
         target_id = result.get("target_node_id", "")
         status = result.get("status", "error")
         node = self.graph.get_node_by_id(target_id) if target_id else None
+        if status == "ok" and result.get("native_view") and self.preview_widget.native_view is not None:
+            # The engine drew this frame into its own viewport; there is no image to cache.
+            if frame == self._current_frame and target_id == self.graph.display_node_id:
+                ms = float(result.get("eval_ms", 0.0))
+                label = f"{result.get('label') or 'Viewport'} | Frame {frame} | {ms:.2f} ms"
+                self.preview_widget.set_native_view(self.preview_widget.native_view, label)
+                self._lbl_stats.setText(label)
+            return
         if status == "ok" and self._is_image_output(node) and self._eval_is_simulation:
             if self.timeline.time_inc.isChecked() and target_id == self.graph.display_node_id:
                 self._remember_frame(frame, result, None, None)
@@ -734,7 +744,21 @@ class MainWindow(QtWidgets.QMainWindow):
         if self._auto_evaluate and node_id:
             self.trigger_evaluate(node_id)
 
+    def release_native_view(self) -> None:
+        """Hide the engine's native viewport and let the engine destroy it."""
+        self.preview_widget.set_native_view(None)
+        self._backend.release_native_view()
+
     def _set_viewport_target(self, node) -> None:
+        view = self._backend.native_view(node.schema_type, self.preview_widget) if self._is_image_output(node) else None
+        if view is not None:
+            self.preview_widget.set_native_view(view, "Waiting for frame")
+            self.image_preview_changed.emit(QtGui.QImage(), "Shown in the native viewport")
+            if not self.image_preview_in_dock:
+                self._act_preview.setChecked(True)
+            return
+        if self.preview_widget.native_view is not None:
+            self.preview_widget.set_native_view(None)
         if self._is_image_output(node):
             self.preview_widget.set_image(QtGui.QImage(), "Waiting for image", reset_view=True)
             self.image_preview_changed.emit(QtGui.QImage(), "Waiting for image")
@@ -1013,6 +1037,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     rc = app.exec()
     # Never destroy the window (and its QThread) while a GPU evaluation is still running.
     win.eval_runner.shutdown()
+    win.release_native_view()
     return rc
 
 

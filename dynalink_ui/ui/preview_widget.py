@@ -51,6 +51,8 @@ class MeshPreviewWidget(QtWidgets.QWidget):
         self._expanded: bool = False
         self._docked = False
         self._hover_expand: bool = False
+        # Native child viewport (an engine-drawn window container) below the header.
+        self._native_view: Optional[QtWidgets.QWidget] = None
 
         # Interactive edge/corner resize drag state (anchored to bottom-right)
         self._resize_mode: str = ""  # "", "left", "top", "top_left"
@@ -88,12 +90,47 @@ class MeshPreviewWidget(QtWidgets.QWidget):
             return "top"
         return ""
 
+    def set_native_view(self, view: Optional[QtWidgets.QWidget], info_text: str = "") -> None:
+        """Show a native child viewport under the header, or None to return to painted previews.
+
+        Nothing may be painted over a window container, so the header stays above it.
+        """
+        if view is not self._native_view:
+            if self._native_view is not None:
+                self._native_view.hide()
+            self._native_view = view
+            if view is not None:
+                self._image = None
+                self._mesh = None
+                self._school_attrs = None
+                view.setParent(self)
+                self._place_native_view()
+                view.show()
+                self.setToolTip("Left-drag to orbit · Middle-drag to pan · Scroll to zoom · "
+                                "Right-drag with WASD/QE to fly · F to frame")
+        if info_text:
+            self._info_text = info_text
+        self.update()
+
+    @property
+    def native_view(self) -> Optional[QtWidgets.QWidget]:
+        return self._native_view
+
+    def _place_native_view(self) -> None:
+        if self._native_view is not None:
+            self._native_view.setGeometry(self.rect().adjusted(1, self._HEADER_H + 1, -1, -1))
+
+    def resizeEvent(self, event: QtGui.QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._place_native_view()
+
     def set_mesh(
         self,
         mesh: Optional[Dict[str, Any]],
         info_text: str = "",
         school_attrs: Optional[Dict[str, Any]] = None,
     ) -> None:
+        self.set_native_view(None)
         if mesh is not None and mesh.get("terrain_surface") and not (self._mesh or {}).get("terrain_surface"):
             self._yaw, self._pitch = 0.32, 0.66
             self._terrain_zoom = 1.0
@@ -113,6 +150,7 @@ class MeshPreviewWidget(QtWidgets.QWidget):
         self.update()
 
     def set_image(self, image: QtGui.QImage, info_text: str = "", reset_view: bool = False) -> None:
+        self.set_native_view(None)
         if self._image is None or reset_view:
             self._image_zoom = 1.0
             self._image_pan = QtCore.QPointF()
@@ -421,6 +459,11 @@ class MeshPreviewWidget(QtWidgets.QWidget):
         painter.fillRect(self.rect(), QtGui.QColor("#1A1B19"))
 
         w, h = self.width(), self.height()
+
+        if self._native_view is not None:
+            self._draw_chrome_overlay(painter, w, h)
+            painter.end()
+            return
 
         if self._image is not None:
             self._paint_image(painter)
