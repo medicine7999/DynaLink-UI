@@ -1,0 +1,394 @@
+{
+  "project_version": "1.0",
+  "schema_version": "1.0",
+  "view": {
+    "zoom": 0.0,
+    "center": [800.0, 330.0]
+  },
+  "display_node_id": "export_geometry",
+  "selected_node_ids": [
+    "sphere"
+  ],
+  "section_headers": [
+    {
+      "text": "Geometry / no time integration · may contain iterative solves",
+      "pos": [
+        24.0,
+        20.0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sphere",
+      "type": "geo.sphere",
+      "name": "Sphere",
+      "pos": [
+        28.8,
+        80.0
+      ],
+      "bypass": false,
+      "params": {
+        "primitive_type": "Polygon Mesh",
+        "connectivity": "Quadrilaterals",
+        "radius": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "uniform_scale": 1.0,
+        "orientation": "Y Axis",
+        "rows": 13,
+        "columns": 24
+      }
+    },
+    {
+      "id": "geo_op_a",
+      "type": "geo.op",
+      "name": "Geo op A",
+      "pos": [
+        28.8,
+        180.0
+      ],
+      "bypass": false,
+      "params": {
+        "iterations": 10,
+        "amplitude": 0.05,
+        "enabled": true
+      }
+    },
+    {
+      "id": "geo_output_a",
+      "type": "geo.output",
+      "name": "Geo output A",
+      "pos": [
+        28.8,
+        280.0
+      ],
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "geo_input_b",
+      "type": "geo.input",
+      "name": "Geo input B",
+      "pos": [
+        214.7,
+        80.0
+      ],
+      "bypass": false,
+      "params": {
+        "file_path": ""
+      }
+    },
+    {
+      "id": "geo_op_b",
+      "type": "geo.op",
+      "name": "Geo op B",
+      "pos": [
+        214.7,
+        180.0
+      ],
+      "bypass": true,
+      "params": {
+        "iterations": 10,
+        "amplitude": 0.05,
+        "enabled": true
+      },
+      "icon": "share"
+    },
+    {
+      "id": "geo_output_b",
+      "type": "geo.output",
+      "name": "Geo output B",
+      "pos": [
+        214.7,
+        280.0
+      ],
+      "bypass": false,
+      "params": {},
+      "icon": "ripple"
+    },
+    {
+      "id": "dynamic_input_a",
+      "type": "dyn.input",
+      "name": "Dynamic input A",
+      "pos": [
+        409.6,
+        80.0
+      ],
+      "bypass": false,
+      "params": {
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.02
+      }
+    },
+    {
+      "id": "time_step_a",
+      "type": "dyn.time_step",
+      "name": "Solver A",
+      "pos": [
+        409.6,
+        180.0
+      ],
+      "bypass": false,
+      "params": {
+        "dt": 0.016
+      }
+    },
+    {
+      "id": "state_output_a",
+      "type": "dyn.state_output",
+      "name": "State output A",
+      "pos": [
+        409.6,
+        280.0
+      ],
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "dynamic_input_b",
+      "type": "dyn.input",
+      "name": "Dynamic input B",
+      "pos": [
+        611.2,
+        80.0
+      ],
+      "bypass": false,
+      "params": {
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.02
+      },
+      "icon": "grain"
+    },
+    {
+      "id": "time_step_b",
+      "type": "dyn.time_step",
+      "name": "Solver B",
+      "pos": [
+        611.2,
+        180.0
+      ],
+      "bypass": false,
+      "params": {
+        "dt": 0.016
+      },
+      "icon": "pulse"
+    },
+    {
+      "id": "state_output_b",
+      "type": "dyn.state_output",
+      "name": "State output B",
+      "pos": [
+        611.2,
+        280.0
+      ],
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "dynamic_input_c",
+      "type": "dyn.input",
+      "name": "Dynamic input C",
+      "pos": [
+        812.8,
+        80.0
+      ],
+      "bypass": false,
+      "params": {
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.02
+      },
+      "icon": "stack2"
+    },
+    {
+      "id": "time_step_c",
+      "type": "dyn.time_step",
+      "name": "Solver C",
+      "pos": [
+        812.8,
+        180.0
+      ],
+      "bypass": false,
+      "params": {
+        "dt": 0.016
+      },
+      "icon": "layout"
+    },
+    {
+      "id": "state_output_c",
+      "type": "dyn.state_output",
+      "name": "State output C",
+      "pos": [
+        812.8,
+        280.0
+      ],
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "substep",
+      "type": "dyn.substep",
+      "name": "DynaLink & substep",
+      "pos": [
+        398.7,
+        404.0
+      ],
+      "bypass": false,
+      "params": {
+        "substeps": 4
+      }
+    },
+    {
+      "id": "fetch_geometry",
+      "type": "geo.fetch",
+      "name": "Fetch geometry",
+      "pos": [
+        436.7,
+        504.0
+      ],
+      "bypass": false,
+      "params": {}
+    },
+    {
+      "id": "export_geometry",
+      "type": "geo.export",
+      "name": "File cache",
+      "pos": [
+        436.7,
+        594.0
+      ],
+      "bypass": false,
+      "params": {
+        "output_path": "./output/mesh.usd"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "src_id": "sphere",
+      "src_port": "out",
+      "dst_id": "geo_op_a",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "geo_op_a",
+      "src_port": "out",
+      "dst_id": "geo_output_a",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "geo_input_b",
+      "src_port": "out",
+      "dst_id": "geo_op_b",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "geo_op_b",
+      "src_port": "out",
+      "dst_id": "geo_output_b",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "geo_output_a",
+      "src_port": "out",
+      "dst_id": "substep",
+      "dst_port": "geo_streams"
+    },
+    {
+      "src_id": "geo_output_b",
+      "src_port": "out",
+      "dst_id": "substep",
+      "dst_port": "geo_streams"
+    },
+    {
+      "src_id": "dynamic_input_a",
+      "src_port": "out",
+      "dst_id": "time_step_a",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "time_step_a",
+      "src_port": "out",
+      "dst_id": "state_output_a",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "state_output_a",
+      "src_port": "out",
+      "dst_id": "substep",
+      "dst_port": "state_streams"
+    },
+    {
+      "src_id": "dynamic_input_b",
+      "src_port": "out",
+      "dst_id": "time_step_b",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "time_step_b",
+      "src_port": "out",
+      "dst_id": "state_output_b",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "state_output_b",
+      "src_port": "out",
+      "dst_id": "substep",
+      "dst_port": "state_streams"
+    },
+    {
+      "src_id": "dynamic_input_c",
+      "src_port": "out",
+      "dst_id": "time_step_c",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "time_step_c",
+      "src_port": "out",
+      "dst_id": "state_output_c",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "state_output_c",
+      "src_port": "out",
+      "dst_id": "substep",
+      "dst_port": "state_streams"
+    },
+    {
+      "src_id": "substep",
+      "src_port": "out",
+      "dst_id": "fetch_geometry",
+      "dst_port": "in"
+    },
+    {
+      "src_id": "fetch_geometry",
+      "src_port": "out",
+      "dst_id": "export_geometry",
+      "dst_port": "in"
+    }
+  ]
+}
