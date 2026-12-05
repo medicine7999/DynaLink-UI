@@ -1,5 +1,9 @@
 # DynaLink UI
 
+<p align="center">
+  <img src="design/cover/dynalink-ui-cover.png" alt="Dynalink UI frontispiece and title page: an engraved school of fish above the node graph drawn as an apparatus, beside a classical title page" width="100%">
+</p>
+
 A schema-driven node editor and viewport shell for GPU compute engines, built on
 PySide6 and NodeGraphQt. The editor knows no node by itself: node types, ports,
 parameters and colours come from a schema JSON, and every graph edit is mirrored
