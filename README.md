@@ -1,7 +1,7 @@
 # DynaLink UI
 
 <p align="center">
-  <img src="design/cover/dynalink-ui-cover.png" alt="Dynalink UI frontispiece and title page: an engraved school of fish above the node graph drawn as an apparatus, beside a classical title page" width="100%">
+  <img src="design/cover/dynalink-cover.png" alt="Dynalink frontispiece and title page: an engraved school of fish above the node graph drawn as an apparatus, beside a classical title page" width="100%">
 </p>
 
 A schema-driven node editor and viewport shell for GPU compute engines, built on
