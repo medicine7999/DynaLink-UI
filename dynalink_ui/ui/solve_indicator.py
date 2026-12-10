@@ -1,9 +1,18 @@
-"""Animated alarm clock for simulation status."""
+"""Animated clock for simulation status; the hands turn while solving."""
+
+import math
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
 
 class SolveIndicator(QtWidgets.QAbstractButton):
+    # Sped up relative to a real clock: most solves take seconds, not minutes,
+    # so a literal 60s/60min face would barely look alive.
+    _SECOND_HAND_PERIOD_MS = 1800
+    _MINUTE_HAND_PERIOD_MS = 24000
+    _IDLE_MINUTE_ANGLE = -20.0
+    _IDLE_SECOND_ANGLE = 135.0
+
     def __init__(self, parent=None, *, accent, cache_toggle=False):
         super().__init__(parent)
         self.setCheckable(cache_toggle)
@@ -57,28 +66,37 @@ class SolveIndicator(QtWidgets.QAbstractButton):
         painter.drawRoundedRect(QtCore.QRectF(1, 1, 22, 22), 4, 4)
         self._paint_clock(painter)
 
+    @staticmethod
+    def _hand_point(angle_deg, length):
+        rad = math.radians(angle_deg)
+        return QtCore.QPointF(12 + length * math.sin(rad), 12 - length * math.cos(rad))
+
     def _paint_clock(self, painter):
         clock_color = self._active_color.lighter(145)
         if self._pulse.isActive():
-            progress = (self._phase.elapsed() % 1700) / 1700
-            center = -12 + 48 * progress
-            sweep = QtGui.QLinearGradient(center - 10, 0, center + 10, 0)
-            sweep.setColorAt(0, clock_color)
-            sweep.setColorAt(0.5, QtGui.QColor("#f5f2ff"))
-            sweep.setColorAt(1, clock_color)
-            ink = QtGui.QBrush(sweep)
+            elapsed = self._phase.elapsed()
+            minute_angle = (elapsed % self._MINUTE_HAND_PERIOD_MS) / self._MINUTE_HAND_PERIOD_MS * 360.0
+            second_angle = (elapsed % self._SECOND_HAND_PERIOD_MS) / self._SECOND_HAND_PERIOD_MS * 360.0
         else:
             if self.isCheckable() and not self.isChecked():
-                clock_color = self._active_color.darker(215)
-            ink = QtGui.QBrush(clock_color)
+                clock_color = self._active_color.lighter(120)
+            minute_angle, second_angle = self._IDLE_MINUTE_ANGLE, self._IDLE_SECOND_ANGLE
         painter.setBrush(QtCore.Qt.NoBrush)
-        pen = QtGui.QPen(ink, 2.15 if self.hasFocus() or self.isDown() else 1.8)
-        pen.setCapStyle(QtCore.Qt.RoundCap)
-        painter.setPen(pen)
+        face_pen = QtGui.QPen(clock_color, 1.8)
+        face_pen.setCapStyle(QtCore.Qt.RoundCap)
+        painter.setPen(face_pen)
         painter.drawEllipse(QtCore.QPointF(12, 12), 5.5, 5.5)
-        painter.drawLines([QtCore.QLineF(12, 8.5, 12, 12), QtCore.QLineF(12, 12, 14.5, 13.3),
-                           QtCore.QLineF(5, 7, 8, 4.5), QtCore.QLineF(16, 4.5, 19, 7),
-                           QtCore.QLineF(8, 16.5, 6.5, 19), QtCore.QLineF(16, 16.5, 17.5, 19)])
+        minute_pen = QtGui.QPen(clock_color, 2.15 if self.hasFocus() or self.isDown() else 1.8)
+        minute_pen.setCapStyle(QtCore.Qt.RoundCap)
+        painter.setPen(minute_pen)
+        painter.drawLine(QtCore.QLineF(QtCore.QPointF(12, 12), self._hand_point(minute_angle, 3.6)))
+        second_pen = QtGui.QPen(clock_color, 1.2)
+        second_pen.setCapStyle(QtCore.Qt.RoundCap)
+        painter.setPen(second_pen)
+        painter.drawLine(QtCore.QLineF(QtCore.QPointF(12, 12), self._hand_point(second_angle, 5.0)))
+        painter.setPen(QtCore.Qt.NoPen)
+        painter.setBrush(clock_color)
+        painter.drawEllipse(QtCore.QPointF(12, 12), 1.0, 1.0)
 
 
 class SolveTab(SolveIndicator):
@@ -90,8 +108,16 @@ class SolveTab(SolveIndicator):
         font = QtGui.QFont("Segoe UI")
         font.setPixelSize(9)
         font.setWeight(QtGui.QFont.Weight.Normal)
+        self._tab_font = font
         self.setFont(font)
         self.setFixedSize(max(120, self.fontMetrics().horizontalAdvance(title) + 37), 14)
+
+    def changeEvent(self, event):
+        # A graphics proxy pushes the scene's font onto its widget whenever the scene
+        # or application font changes. The tab keeps its own 9 px label.
+        if event.type() == QtCore.QEvent.FontChange and self.font() != self._tab_font:
+            self.setFont(self._tab_font)
+        super().changeEvent(event)
 
     def paintEvent(self, event):
         painter = QtGui.QPainter(self)

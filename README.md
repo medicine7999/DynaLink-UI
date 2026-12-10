@@ -12,6 +12,31 @@ CUDA, CPU, ...) by implementing that interface.
 
 ## Update log
 
+### 2026-12-10: Timeline transport redesign, animated solve clock
+
+- **Timeline** (`dynalink_ui/ui/timeline.py`): Play and Pause are now one checkable
+  button — the icon swaps to a pause glyph while playing or reverse-playing. The main
+  row keeps only Previous Frame / Play·Pause / Next Frame / First Frame, each a small
+  painted vector glyph (`_IconButton`) instead of a Unicode character, so every icon
+  shares the same stroke weight. Play Backward, Last Frame and Loop Playback — used
+  less often — moved into a "..." Timeline Options menu at the end of the row. The
+  dedicated Stop button is gone; stopping is unchecking Play (or Reverse).
+  `timeline.reverse` and `timeline.loop` are now `QAction`s, not buttons — same
+  `isChecked()` / `setChecked()` / `toggled` API, so nothing else needed to change.
+- **Solve indicator** (`dynalink_ui/ui/solve_indicator.py`): replaced the alarm-clock
+  face (bell + feet) with a plain clock whose minute and second hands actually turn
+  while a simulation is solving — sped up (not real time: a 1.8 s turn for the second
+  hand, 24 s for the minute hand), since most solves take seconds. Idle, the hands
+  rest at a fixed angle. `SolveTab`'s font no longer gets overwritten when a graphics
+  proxy pushes the scene's font onto it.
+- **Not ported this round**: the private DynaLink app also has a collapsible,
+  slide-out parameter panel (a small tab on the canvas edge instead of this project's
+  fixed splitter sidebar). That is a bigger layout change than the two items above and
+  needs its own pass later, rather than a blind port.
+- **Limits**: ported from a sibling private repository; not run or screenshotted here
+  (no Qt/EGL in the environment that wrote this) — needs a look in a real window
+  before merging.
+
 ### 2026-12-04: D3D12 viewport and editor updates
 
 - **D3D12 viewport** (`cpp/viewport/`, `dynalink_ui/viewport.py`): LuisaCompute renders

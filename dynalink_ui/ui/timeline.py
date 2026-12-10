@@ -113,6 +113,66 @@ class FrameRuler(QtWidgets.QSlider):
         painter.drawLine(QtCore.QLineF(x, y - 5, x, y + 9))
 
 
+class _IconButton(QtWidgets.QToolButton):
+    """Paints a small vector glyph instead of a font-rendered Unicode arrow, so every
+    transport icon shares the same stroke weight and size regardless of which shape
+    it is (unlike mixing ``◀▶■‹›⇤⇥↻``, whose glyphs render at wildly different weights)."""
+
+    def __init__(self, parent, kind, *, checkable=False, extra_checked=None):
+        super().__init__(parent)
+        self._kind = kind
+        self._extra_checked = extra_checked
+        self.setCheckable(checkable)
+        self.setFixedSize(20, 20)
+        self.setText("")
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        checked = self.isChecked() or (self._extra_checked is not None and self._extra_checked())
+        color = QtGui.QColor("#8FD6B8" if checked else "#A9ADA6")
+        pen = QtGui.QPen(color, 1.3)
+        pen.setCapStyle(QtCore.Qt.RoundCap)
+        pen.setJoinStyle(QtCore.Qt.RoundJoin)
+        painter.setPen(pen)
+        painter.setBrush(color)
+        cx, cy, r = 10.0, 10.0, 3.4
+        kind = "pause" if (self._kind == "play_pause" and checked) else self._kind
+        kind = "play" if kind == "play_pause" else kind
+        if kind == "prev":
+            painter.setBrush(QtCore.Qt.NoBrush)
+            painter.drawPolyline(QtGui.QPolygonF([QtCore.QPointF(cx + r * 0.5, cy - r),
+                QtCore.QPointF(cx - r * 0.5, cy), QtCore.QPointF(cx + r * 0.5, cy + r)]))
+        elif kind == "next":
+            painter.setBrush(QtCore.Qt.NoBrush)
+            painter.drawPolyline(QtGui.QPolygonF([QtCore.QPointF(cx - r * 0.5, cy - r),
+                QtCore.QPointF(cx + r * 0.5, cy), QtCore.QPointF(cx - r * 0.5, cy + r)]))
+        elif kind == "play":
+            painter.setPen(QtCore.Qt.NoPen)
+            painter.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(cx - r * 0.5, cy - r),
+                QtCore.QPointF(cx - r * 0.5, cy + r), QtCore.QPointF(cx + r * 0.9, cy)]))
+        elif kind == "pause":
+            painter.setPen(QtCore.Qt.NoPen)
+            w = r * 0.42
+            painter.drawRect(QtCore.QRectF(cx - r, cy - r * 0.7, w, r * 1.4))
+            painter.drawRect(QtCore.QRectF(cx + r - w, cy - r * 0.7, w, r * 1.4))
+        elif kind == "first_frame":
+            # A circular-arrow glyph reads as "reset to the start" even though it
+            # jumps to the first frame rather than toggling loop playback.
+            painter.setBrush(QtCore.Qt.NoBrush)
+            rect = QtCore.QRectF(cx - r * 0.75, cy - r * 0.75, r * 1.5, r * 1.5)
+            painter.drawArc(rect, 35 * 16, 265 * 16)
+            head = QtCore.QPointF(cx + r * 0.75 * 0.819, cy + r * 0.75 * 0.574)
+            painter.setPen(QtCore.Qt.NoPen)
+            painter.drawPolygon(QtGui.QPolygonF([head + QtCore.QPointF(0, -2.1),
+                head + QtCore.QPointF(2.4, 0.3), head + QtCore.QPointF(-0.5, 2.1)]))
+        elif kind == "options":
+            painter.setPen(QtCore.Qt.NoPen)
+            for dx in (-r * 0.6, 0, r * 0.6):
+                painter.drawEllipse(QtCore.QPointF(cx + dx, cy), 1.0, 1.0)
+
+
 def frame_field(label, value, low=1, high=10000):
     field = QtWidgets.QSpinBox()
     field.setRange(low, high)
@@ -145,26 +205,40 @@ class Timeline(QtWidgets.QFrame):
         row.addWidget(self.frame)
         row.addWidget(self.last)
 
-        def button(label, glyph, callback=None, checkable=False):
-            widget = QtWidgets.QToolButton(self)
-            widget.setText(glyph)
+        def icon_button(label, kind, callback=None, checkable=False, extra_checked=None):
+            widget = _IconButton(self, kind, checkable=checkable, extra_checked=extra_checked)
             widget.setToolTip(label)
             widget.setAccessibleName(label)
-            widget.setCheckable(checkable)
             if callback is not None:
                 widget.clicked.connect(callback)
             row.addWidget(widget)
             return widget
 
-        button("First Frame", "⇤", lambda: self.frame.setValue(self.first.value()))
-        button("Previous Frame", "‹", lambda: self.frame.stepDown())
-        self.reverse = button("Play Backward", "◀", checkable=True)
-        self.play = button("Play Forward", "▶", checkable=True)
-        button("Stop", "■", self.stop)
-        button("Next Frame", "›", lambda: self.frame.stepUp())
-        button("Last Frame", "⇥", lambda: self.frame.setValue(self.last.value()))
-        self.loop = button("Loop Playback", "↻", checkable=True)
+        # Only the transport actions used day to day sit in the row: step, play/pause
+        # (one button, the icon swaps to a pause glyph while anything is playing), and
+        # a jump back to the first frame. Reverse play, jump-to-last and the loop
+        # toggle are used rarely enough that they move into the "..." menu instead.
+        self.reverse = QtGui.QAction("Play Backward", self)
+        self.reverse.setCheckable(True)
+        self.loop = QtGui.QAction("Loop Playback", self)
+        self.loop.setCheckable(True)
         self.loop.setChecked(True)
+
+        icon_button("Previous Frame", "prev", lambda: self.frame.stepDown())
+        self.play = icon_button("Play / Pause", "play_pause", checkable=True,
+                                 extra_checked=self.reverse.isChecked)
+        self.reverse.toggled.connect(lambda _on: self.play.update())
+        icon_button("Next Frame", "next", lambda: self.frame.stepUp())
+        row.addSpacing(6)
+        icon_button("First Frame", "first_frame", lambda: self.frame.setValue(self.first.value()))
+
+        options = icon_button("Timeline Options", "options")
+        options.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QtWidgets.QMenu(options)
+        menu.addAction(self.reverse)
+        menu.addAction("Last Frame", lambda: self.frame.setValue(self.last.value()))
+        menu.addAction(self.loop)
+        options.setMenu(menu)
         self.play.toggled.connect(lambda on: on and self.reverse.setChecked(False))
         self.reverse.toggled.connect(lambda on: on and self.play.setChecked(False))
         self.first.valueChanged.connect(self._update_range)
