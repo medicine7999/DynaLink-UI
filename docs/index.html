@@ -43,6 +43,8 @@
     .hero-image, .hero::after { position: absolute; inset: 0; height: 100%; z-index: -1; }
     .hero-image { object-fit: cover; object-position: 61% center; filter: grayscale(1); }
     .hero::after { content: ""; background: linear-gradient(90deg, #111 0%, #111e 25%, #1118 57%, #1112 100%), linear-gradient(0deg, #111c, transparent 30%); }
+    #poster-compositing .hero-image { filter: none; }
+    #poster-compositing::after { content: none; }
     .hero a:focus-visible { outline-color: var(--on-dark); }
     .hero-content { padding-block: 76px 95px; }
     .eyebrow { color: var(--muted-on-dark); font-size: .8rem; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
