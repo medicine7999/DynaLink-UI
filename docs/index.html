@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DynaLink is a node-based geometry and dynamics editor for Windows with GPU simulation, compositing, and procedural terrain.">
+  <meta name="theme-color" content="#111111">
+  <title>DynaLink | Node-Based Geometry and Dynamics</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff;
+      --panel: #f2f2f2;
+      --line: #d4d4d4;
+      --ink: #161616;
+      --muted: #525252;
+      --on-dark: #fff;
+      --muted-on-dark: #ddd;
+      --black: #111;
+      font: 16px/1.65 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+    img { display: block; width: 100%; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h2 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.25; }
+    h3 { font-size: 1.28rem; }
+    p { color: var(--muted); }
+    .wrap { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }
+    header, footer { background: var(--black); color: var(--on-dark); }
+    header { border-bottom: 1px solid #363636; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+    .brand { display: inline-flex; gap: 12px; align-items: center; font-weight: 750; font-size: 1.25rem; letter-spacing: -.04em; }
+    .masthead-nav { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 clamp(16px, 2.75vw, 34px); font-size: .92rem; font-weight: 600; color: var(--muted-on-dark); }
+    .masthead-nav a { position: relative; display: flex; align-items: center; min-height: 70px; gap: 8px; padding-inline: 2px; white-space: nowrap; }
+    .masthead-nav svg { width: 18px; height: 18px; flex: none; }
+    .masthead-nav a:hover, .masthead-nav a[aria-current] { color: var(--on-dark); }
+    .masthead-nav a[aria-current]::after { position: absolute; inset: auto 0 0; height: 2px; background: currentColor; content: ""; }
+    .text-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+    .hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(520px, 70vh, 750px); background: var(--black); color: var(--on-dark); }
+    .hero-image, .hero::after { position: absolute; inset: 0; height: 100%; z-index: -1; }
+    .hero-image { object-fit: cover; object-position: 61% center; filter: grayscale(1); }
+    .hero::after { content: ""; background: linear-gradient(90deg, #111 0%, #111e 25%, #1118 57%, #1112 100%), linear-gradient(0deg, #111c, transparent 30%); }
+    .hero a:focus-visible { outline-color: var(--on-dark); }
+    .hero-content { padding-block: 76px 95px; }
+    .eyebrow { color: var(--muted-on-dark); font-size: .8rem; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 12px 0 0; font-size: clamp(2.8rem, 8.5vw, 7rem); line-height: .98; letter-spacing: -.065em; }
+    .hero-subtitle { color: var(--on-dark); margin-top: 23px; font-size: clamp(1.2rem, 3vw, 1.85rem); font-weight: 600; }
+    .hero p:not(.eyebrow):not(.hero-subtitle) { max-width: 44ch; margin: 12px 0 28px; color: var(--muted-on-dark); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button { padding: 10px 19px; border: 1px solid var(--black); background: var(--black); color: var(--on-dark); font-weight: 700; }
+    .button:hover { background: #3a3a3a; }
+    .hero .button { background: var(--on-dark); border-color: var(--on-dark); color: var(--black); }
+    .hero .button:hover { background: #ddd; }
+    .showcase { padding: 0; border-bottom: 1px solid var(--line); touch-action: pan-y pinch-zoom; }
+    .showcase:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+    .showcase .hero { cursor: grab; user-select: none; }
+    .showcase .hero:active { cursor: grabbing; }
+    .showcase [hidden] { display: none; }
+    .graph-image { object-position: center; }
+    figcaption, .caption { color: var(--muted); font-size: .8rem; }
+    .caption { position: absolute; right: max(32px, calc((100% - 1160px) / 2)); bottom: 18px; color: var(--muted-on-dark); }
+    section { padding-block: clamp(48px, 8vw, 100px); }
+    .intro { display: grid; grid-template-columns: 1fr 1.4fr; gap: 30px; border-bottom: 1px solid var(--line); }
+    .intro p { font-size: 1.07rem; }
+    .intro p + p { margin-top: 15px; }
+    .cards { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border-top: 2px solid var(--black); background: var(--panel); }
+    .card p { margin: 10px 0 20px; }
+    .text-link { font-weight: 650; }
+    .card .text-link { margin-top: auto; }
+    .demo { border-top: 1px solid var(--line); }
+    .demo-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+    .demo img { aspect-ratio: 16 / 9; object-fit: cover; filter: grayscale(1); border: 1px solid var(--line); }
+    .demo figcaption { margin-top: 8px; }
+    .demo p { margin: 16px 0; }
+    footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 24px; }
+    @media (max-width: 740px) {
+      .wrap { width: calc(100% - 36px); }
+      .top { flex-wrap: wrap; padding-top: 16px; gap: 10px 18px; }
+      .masthead-nav { width: 100%; }
+      .masthead-nav a { min-height: 40px; }
+      .hero::after { background: linear-gradient(90deg, #111e, #1118), linear-gradient(0deg, #111, transparent 50%); }
+      .caption { right: 18px; }
+      .intro, .cards, .demo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body id="home">
+  <header>
+    <div class="top wrap">
+      <a class="brand" href="#home">DynaLink</a>
+      <nav class="masthead-nav" aria-label="Main navigation">
+        <a href="https://github.com/medicine7999/Dynalink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          GitHub
+        </a>
+        <a href="#documentation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.6 3.5 6v13.5L12 21.5M7 16V3.2c0-1 1.2-1.3 2.2-.5C11 4 12 5.8 12 7.7v12.8L7 16ZM12 7.7c2.5-1.5 5.5-2.3 9-2.2v14c-3.5 0-6.5.7-9 2"/></svg>
+          Documentation
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="showcase" aria-label="DynaLink showcase" aria-roledescription="carousel" aria-description="Swipe or use the left and right arrow keys to change posters." tabindex="0">
+      <article class="hero" id="poster-compositing" aria-label="1 of 3" aria-roledescription="slide">
+        <img draggable="false" class="hero-image" src="Dynalink%20Lighting%20and%20Composting/renders/04-natron-spaceship.0050.png" alt="" fetchpriority="high">
+        <div class="hero-content wrap">
+          <p class="eyebrow">DynaLink · Compositing</p>
+          <h1>Build the shot.</h1>
+          <p class="hero-subtitle">A node-based editor for geometry and dynamics.</p>
+          <p>Build procedural scenes, run GPU simulations, and composite images with connected nodes.</p>
+          <div class="actions">
+            <a class="button" href="#resources">Explore the examples</a>
+          </div>
+        </div>
+        <span class="caption">Spaceship compositing study</span>
+      </article>
+      <article class="hero" id="poster-graph" aria-label="2 of 3" aria-roledescription="slide" hidden>
+        <img draggable="false" class="hero-image graph-image" src="Dynalink%20Lighting%20and%20Composting/renders/04-natron-spaceship-graph.png" alt="">
+        <div class="hero-content wrap">
+          <p class="eyebrow">DynaLink · Node Graph</p>
+          <h2>Design the workflow.</h2>
+          <p class="hero-subtitle">Follow your work from input to output.</p>
+          <p>Connect geometry, dynamics, and compositing nodes, then inspect each stage of the graph.</p>
+          <div class="actions"><a class="button" href="#documentation">Read the documentation</a></div>
+        </div>
+        <span class="caption">Spaceship compositing node graph</span>
+      </article>
+      <article class="hero" id="poster-sky" aria-label="3 of 3" aria-roledescription="slide" hidden>
+        <img draggable="false" class="hero-image" src="Dynalink%20Lighting%20and%20Composting/renders/01-sky-replacement.0001.png" alt="">
+        <div class="hero-content wrap">
+          <p class="eyebrow">DynaLink · Image Studies</p>
+          <h2>Make the image.</h2>
+          <p class="hero-subtitle">Explore a finished composite.</p>
+          <p>Replace a sky, insert a screen, or build a shot from separate image layers.</p>
+          <div class="actions"><a class="button" href="#resources">Browse the studies</a></div>
+        </div>
+        <span class="caption">Sky replacement study</span>
+      </article>
+    </section>
+    <section class="intro wrap" id="about">
+      <h2>Introducing DynaLink</h2>
+      <div>
+        <p>DynaLink is a node-based geometry and dynamics editor for Windows. Build procedural geometry, simulate fire, smoke, or particles, and work with compositing and terrain nodes.</p>
+        <p>Geometry and dynamics exchange data through State and Fetch nodes. Cache simulation frames as you work and revisit them on the timeline. A C++ engine runs GPU workloads through LuisaCompute.</p>
+      </div>
+    </section>
+    <section class="wrap" id="documentation">
+      <h2>Documentation</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Geometry and Particles</h3>
+          <p>Build a procedural graph, combine ParticleSolver with Flock, and inspect the simulation on the timeline.</p>
+          <a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/docs/ui.md">Node Graph and Timeline →</a>
+        </article>
+        <article class="card">
+          <h3>GPU Gas Simulation</h3>
+          <p>Simulate fire and smoke on sparse blocks, store fields in BlockVolume, and inspect the result in the D3D12 viewport.</p>
+          <a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/docs/gpu-gas.md">Gas Simulation Guide →</a>
+        </article>
+        <article class="card">
+          <h3>Procedural Terrain</h3>
+          <p>Build terrain from height and mask layers. Use procedural generation and hydraulic erosion to shape the landscape.</p>
+          <a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/docs/terrain-procedural.md">Procedural Terrain Guide →</a>
+        </article>
+      </div>
+    </section>
+    <section class="demo" id="resources">
+      <div class="demo-grid wrap">
+        <figure>
+          <img src="Dynalink%20Lighting%20and%20Composting/renders/01-sky-replacement.0001.png" alt="An orange sunset behind layers of deep blue mountains" loading="lazy">
+          <figcaption>Sky replacement study</figcaption>
+        </figure>
+        <div>
+          <h2>Resources</h2>
+          <p>Explore the sky replacement, screen insert, and spaceship studies, or open the particle flock scene to see a particle setup.</p>
+          <div><a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/Dynalink%20Lighting%20and%20Composting/README.md">Compositing studies and credits →</a></div>
+          <div><a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/examples/demo_particle_flock.json">Particle flock example scene →</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#home">DynaLink</a>
+      <a class="text-link" href="#home">Back to top ↑</a>
+    </div>
+  </footer>
+  <script>
+    const sectionLinks = [...document.querySelectorAll('.masthead-nav a[href^="#"]')];
+
+    function updateNavigation() {
+      const current = sectionLinks.find((link) => link.hash === location.hash);
+      sectionLinks.forEach((link) => {
+        if (link === current) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    window.addEventListener("hashchange", updateNavigation);
+    updateNavigation();
+
+    const showcase = document.querySelector(".showcase");
+    const posters = [...showcase.querySelectorAll(".hero")];
+    let active = 0;
+    let dragStart;
+
+    function showPoster(direction) {
+      posters[active].hidden = true;
+      active = (active + direction + posters.length) % posters.length;
+      posters[active].hidden = false;
+    }
+
+    showcase.addEventListener("keydown", (event) => {
+      if (event.target !== showcase || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      showPoster(event.key === "ArrowLeft" ? -1 : 1);
+    });
+
+    showcase.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest("a")) return;
+      dragStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      showcase.setPointerCapture(event.pointerId);
+    });
+
+    showcase.addEventListener("pointerup", (event) => {
+      if (dragStart?.id !== event.pointerId) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      dragStart = undefined;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) {
+        showPoster(dx < 0 ? 1 : -1);
+      }
+    });
+    showcase.addEventListener("lostpointercapture", () => { dragStart = undefined; });
+  </script>
+</body>
+</html>
