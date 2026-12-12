@@ -71,11 +71,6 @@
     .card p { margin: 10px 0 20px; }
     .text-link { font-weight: 650; }
     .card .text-link { margin-top: auto; }
-    .demo { border-top: 1px solid var(--line); }
-    .demo-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
-    .demo img { aspect-ratio: 16 / 9; object-fit: cover; filter: grayscale(1); border: 1px solid var(--line); }
-    .demo figcaption { margin-top: 8px; }
-    .demo p { margin: 16px 0; }
     footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 24px; }
     @media (max-width: 740px) {
       .wrap { width: calc(100% - 36px); }
@@ -84,7 +79,7 @@
       .masthead-nav a { min-height: 40px; }
       .hero::after { background: linear-gradient(90deg, #111e, #1118), linear-gradient(0deg, #111, transparent 50%); }
       .caption { right: 18px; }
-      .intro, .cards, .demo-grid { grid-template-columns: 1fr; }
+      .intro, .cards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -113,11 +108,8 @@
           <h1>Build the shot.</h1>
           <p class="hero-subtitle">A node-based editor for geometry and dynamics.</p>
           <p>Build procedural scenes, run GPU simulations, and composite images with connected nodes.</p>
-          <div class="actions">
-            <a class="button" href="#resources">Explore the examples</a>
-          </div>
         </div>
-        <span class="caption">Spaceship compositing study</span>
+        <span class="caption">Fish school simulation</span>
       </article>
       <article class="hero" id="poster-graph" aria-label="2 of 3" aria-roledescription="slide" hidden>
         <img draggable="false" class="hero-image graph-image" src="Dynalink%20Lighting%20and%20Composting/renders/04-natron-spaceship-graph.png" alt="">
@@ -137,7 +129,6 @@
           <h2>Make the image.</h2>
           <p class="hero-subtitle">Explore a finished composite.</p>
           <p>Replace a sky, insert a screen, or build a shot from separate image layers.</p>
-          <div class="actions"><a class="button" href="#resources">Browse the studies</a></div>
         </div>
         <span class="caption">Sky replacement study</span>
       </article>
@@ -167,20 +158,6 @@
           <p>Build terrain from height and mask layers. Use procedural generation and hydraulic erosion to shape the landscape.</p>
           <a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/docs/terrain-procedural.md">Procedural Terrain Guide →</a>
         </article>
-      </div>
-    </section>
-    <section class="demo" id="resources">
-      <div class="demo-grid wrap">
-        <figure>
-          <img src="Dynalink%20Lighting%20and%20Composting/renders/01-sky-replacement.0001.png" alt="An orange sunset behind layers of deep blue mountains" loading="lazy">
-          <figcaption>Sky replacement study</figcaption>
-        </figure>
-        <div>
-          <h2>Resources</h2>
-          <p>Explore the sky replacement, screen insert, and spaceship studies, or open the particle flock scene to see a particle setup.</p>
-          <div><a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/Dynalink%20Lighting%20and%20Composting/README.md">Compositing studies and credits →</a></div>
-          <div><a class="text-link" href="https://github.com/medicine7999/Dynalink/blob/main/examples/demo_particle_flock.json">Particle flock example scene →</a></div>
-        </div>
       </div>
     </section>
   </main>
